@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amal Moussi — Full Stack Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07080f;
+    --surface: #0e1019;
+    --surface2: #141622;
+    --accent: #6ee7f7;
+    --accent2: #a78bfa;
+    --accent3: #f472b6;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --border: rgba(110,231,247,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  /* ANIMATED BG GRADIENT */
+  .bg-glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow-1 { width: 500px; height: 500px; background: rgba(110,231,247,0.07); top: -100px; right: -100px; animation: drift1 12s ease-in-out infinite alternate; }
+  .glow-2 { width: 400px; height: 400px; background: rgba(167,139,250,0.06); bottom: 10%; left: -100px; animation: drift2 15s ease-in-out infinite alternate; }
+  .glow-3 { width: 300px; height: 300px; background: rgba(244,114,182,0.05); top: 50%; left: 40%; animation: drift3 18s ease-in-out infinite alternate; }
+
+  @keyframes drift1 { from { transform: translate(0,0) scale(1); } to { transform: translate(-40px,60px) scale(1.15); } }
+  @keyframes drift2 { from { transform: translate(0,0); } to { transform: translate(50px,-40px) scale(1.1); } }
+  @keyframes drift3 { from { transform: translate(0,0) scale(1); } to { transform: translate(-30px,50px) scale(0.9); } }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 4rem;
+    backdrop-filter: blur(20px);
+    background: rgba(7,8,15,0.7);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* LANG SWITCHER */
+  .lang-switcher {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    margin-left: 2rem;
+  }
+  .lang-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .lang-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .lang-btn.active { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 4rem 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-tag::before { content: ''; width: 32px; height: 1px; background: var(--accent); display: block; }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    animation: fadeUp 0.8s 0.1s ease both;
+    margin-bottom: 0.4rem;
+  }
+  .hero h1 .outline {
+    -webkit-text-stroke: 1.5px var(--text);
+    color: transparent;
+  }
+  .hero h1 .gradient {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-subtitle {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin: 1.8rem 0 2.5rem;
+    max-width: 580px;
+    animation: fadeUp 0.8s 0.2s ease both;
+    line-height: 1.8;
+  }
+  .hero-subtitle em { color: var(--accent2); font-style: normal; }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    animation: fadeUp 0.8s 0.3s ease both;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--accent);
+    color: var(--bg);
+    padding: 0.8rem 2rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    transition: all 0.25s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-primary:hover { background: #fff; transform: translateY(-2px); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.8rem 2rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    transition: all 0.25s;
+    background: rgba(255,255,255,0.02);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 0.8s 0.4s ease both;
+    flex-wrap: wrap;
+  }
+  .stat-item {}
+  .stat-number {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2.2rem;
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+
+  /* ABOUT */
+  .about {
+    padding: 7rem 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .photo-frame {
+    position: relative;
+  }
+  .photo-frame::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+    z-index: -1;
+    border-radius: 2px;
+  }
+  .photo-frame::after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    right: -16px;
+    bottom: -16px;
+    border: 1px solid var(--border);
+    z-index: -2;
+  }
+  .photo-frame img {
+    width: 100%;
+    display: block;
+    filter: grayscale(20%) contrast(1.05);
+  }
+
+  .about-text {}
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.2rem;
+  }
+  .section-label::before { content: ''; width: 24px; height: 1px; background: var(--accent); display: block; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
+  }
+  .section-title .accent { color: var(--accent); }
+
+  .about-body {
+    color: #9ca3af;
+    line-height: 1.85;
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+  }
+
+  .lang-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .lang-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.9rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text);
+  }
+  .lang-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+  /* SKILLS */
+  .skills-section {
+    padding: 7rem 4rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .skills-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .skills-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 4rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .skill-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .skill-group {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 1.8rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .skill-group:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .skill-group::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .skill-group:hover::after { transform: scaleX(1); }
+
+  .skill-group-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .skill-group-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .skill-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.3rem 0.65rem;
+    background: rgba(110,231,247,0.06);
+    border: 1px solid rgba(110,231,247,0.15);
+    color: #94a3b8;
+    transition: all 0.2s;
+  }
+  .skill-tag:hover { background: rgba(110,231,247,0.12); color: var(--accent); }
+
+  /* EXPERIENCE */
+  .experience-section {
+    padding: 7rem 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .timeline {
+    margin-top: 3.5rem;
+    position: relative;
+    padding-left: 2.5rem;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 3.5rem;
+    padding-left: 2rem;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.7rem;
+    top: 0.45rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  .timeline-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent2);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.4rem;
+  }
+  .timeline-role {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.2rem;
+  }
+  .timeline-company {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .timeline-body {
+    color: #9ca3af;
+    font-size: 0.9rem;
+    line-height: 1.8;
+  }
+  .timeline-body li {
+    margin-bottom: 0.4rem;
+    padding-left: 1.2rem;
+    position: relative;
+    list-style: none;
+  }
+  .timeline-body li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 0.75rem;
+  }
+
+  /* PROJECTS */
+  .projects-section {
+    padding: 7rem 4rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .projects-inner { max-width: 1100px; margin: 0 auto; }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .project-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.25s, transform 0.25s;
+    cursor: default;
+  }
+  .project-card:hover { border-color: var(--accent2); transform: translateY(-4px); }
+
+  .project-card-bg {
+    position: absolute;
+    top: -20px; right: -20px;
+    font-size: 5rem;
+    opacity: 0.04;
+    pointer-events: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+  }
+
+  .project-num {
+    font-family: 'Syne', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+  .project-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.8rem;
+  }
+  .project-desc {
+    font-size: 0.88rem;
+    color: #9ca3af;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+  .project-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .stack-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 2px;
+    background: rgba(167,139,250,0.08);
+    border: 1px solid rgba(167,139,250,0.2);
+    color: var(--accent2);
+  }
+
+  /* CERTIFICATIONS */
+  .certs-section {
+    padding: 7rem 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .certs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+    margin-top: 3.5rem;
+  }
+  .cert-card {
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    background: var(--surface2);
+    transition: border-color 0.25s;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .cert-card:hover { border-color: var(--accent3); }
+  .cert-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(244,114,182,0.08);
+    border: 1px solid rgba(244,114,182,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .cert-info {}
+  .cert-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 0.2rem;
+  }
+  .cert-org {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent3);
+  }
+  .cert-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+
+  /* CONTACT */
+  .contact-section {
+    padding: 7rem 4rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .contact-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+  .contact-left {}
+  .contact-tagline {
+    font-size: 0.95rem;
+    color: #9ca3af;
+    line-height: 1.8;
+    margin: 1.5rem 0 2.5rem;
+  }
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    color: var(--text);
+    padding: 1rem 1.2rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    transition: all 0.25s;
+  }
+  .contact-link:hover { border-color: var(--accent); color: var(--accent); transform: translateX(4px); }
+  .contact-link-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(110,231,247,0.06);
+    border: 1px solid var(--border);
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .contact-link-text {}
+  .contact-link-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .contact-link-value {
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+
+  .contact-right {}
+  .education-items {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+  .edu-item {
+    padding: 1.2rem 1.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+  }
+  .edu-degree {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+  }
+  .edu-school {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.73rem;
+    color: var(--accent2);
+    margin-bottom: 0.2rem;
+  }
+  .edu-years {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 4rem;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    position: relative;
+    z-index: 1;
+  }
+  footer span { color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero, .about, .skills-section, .experience-section, .projects-section, .certs-section, .contact-section { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .about, .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .hero-stats { gap: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow glow-1"></div>
+<div class="bg-glow glow-2"></div>
+<div class="bg-glow glow-3"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Amal<span>.</span>dev</div>
+  <ul class="nav-links">
+    <li><a href="#about" data-i18n="nav.about">// à propos</a></li>
+    <li><a href="#skills" data-i18n="nav.skills">// compétences</a></li>
+    <li><a href="#experience" data-i18n="nav.experience">// expérience</a></li>
+    <li><a href="#projects" data-i18n="nav.projects">// projets</a></li>
+    <li><a href="#contact" data-i18n="nav.contact">// contact</a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('fr')">FR</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-tag" data-i18n="hero.tag">Full Stack Developer · Sousse, Tunisie</p>
+  <h1>
+    <span class="outline">Amal</span><br>
+    <span class="gradient">Moussi</span>
+  </h1>
+  <p class="hero-subtitle" data-i18n="hero.subtitle">
+    Développeuse passionnée par la création d'applications web <em>performantes & intuitives</em>.<br>
+    Ruby on Rails · React · Node.js · IoT — toujours en quête de solutions innovantes.
+  </p>
+  <div class="hero-actions">
+    <a href="https://github.com/amalmoussi" target="_blank" class="btn-primary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.02c-3.34.72-4.04-1.61-4.04-1.61-.54-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02 0 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12 24 5.37 18.63 0 12 0z"/></svg>
+      GitHub
+    </a>
+    <a href="https://www.linkedin.com/in/amal-moussi" target="_blank" class="btn-secondary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zm1.78 13.02H3.56V9h3.56v11.45zM22.23 0H1.77C.8 0 0 .77 0 1.72v20.56C0 23.23.8 24 1.77 24h20.46C23.2 24 24 23.23 24 22.28V1.72C24 .77 23.2 0 22.23 0z"/></svg>
+      LinkedIn
+    </a>
+    <a href="mailto:moussiamal281@gmail.com" class="btn-secondary">
+      ✉ Contact
+    </a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-number">2+</div>
+      <div class="stat-label" data-i18n="hero.stat1">Ans d'expérience</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">10+</div>
+      <div class="stat-label" data-i18n="hero.stat2">Technologies</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">4</div>
+      <div class="stat-label" data-i18n="hero.stat3">Langues</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">3</div>
+      <div class="stat-label" data-i18n="hero.stat4">Certifications</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about fade-in" id="about">
+  <div class="photo-frame">
+    <img src="https://i.imgur.com/placeholder.png" alt="Amal Moussi" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg, #0e1019 0%, #141622 100%)'; this.parentElement.style.minHeight='400px'; this.parentElement.innerHTML += '<div style=\'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Syne,sans-serif;font-size:4rem;font-weight:800;color:rgba(110,231,247,0.2)\'>AM</div>'">
+  </div>
+  <div class="about-text">
+    <p class="section-label" data-i18n="about.label">À propos</p>
+    <h2 class="section-title" data-i18n="about.title">Construire des<br>solutions <span class="accent">numériques</span><br>qui comptent</h2>
+    <p class="about-body" data-i18n="about.body">
+      Développeuse Full Stack basée à Sousse, Tunisie, avec une solide expérience chez <strong style="color:var(--text)">Leanios Tech</strong> dans la conception et l'optimisation d'applications web et IoT.
+      <br><br>
+      Titulaire d'un Master en développement des services IoT, je m'appuie sur une approche agile et orientée qualité pour livrer des solutions robustes. Lauréate de hackathons organisés par Kromberg &amp; Schubert et 4C - ISET Mahdia.
+    </p>
+    <div class="lang-grid">
+      <div class="lang-pill"><span class="lang-dot"></span>Arabe — Natif</div>
+      <div class="lang-pill"><span class="lang-dot" style="background:var(--accent2)"></span>Français — B2</div>
+      <div class="lang-pill"><span class="lang-dot" style="background:var(--accent3)"></span>Allemand — B2</div>
+      <div class="lang-pill"><span class="lang-dot" style="background:#fbbf24"></span>Anglais — B1</div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="skills-section fade-in" id="skills">
+  <div class="skills-inner">
+    <div class="skills-header">
+      <div>
+        <p class="section-label" data-i18n="skills.label">Compétences</p>
+        <h2 class="section-title" data-i18n="skills.title">Stack<br><span class="accent">technique</span></h2>
+      </div>
+    </div>
+    <div class="skill-groups">
+      <div class="skill-group">
+        <div class="skill-group-icon">🎨</div>
+        <div class="skill-group-name" data-i18n="skills.frontend">Frontend</div>
+        <div class="skill-tags">
+          <span class="skill-tag">HTML5</span><span class="skill-tag">CSS3</span><span class="skill-tag">Tailwind</span><span class="skill-tag">React JS</span><span class="skill-tag">JavaScript ES6</span><span class="skill-tag">Stimulus.js</span><span class="skill-tag">Turbo</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <div class="skill-group-icon">⚙️</div>
+        <div class="skill-group-name" data-i18n="skills.backend">Backend</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Ruby on Rails</span><span class="skill-tag">Node.js</span><span class="skill-tag">Symfony</span><span class="skill-tag">PHP</span><span class="skill-tag">Python</span><span class="skill-tag">Java</span><span class="skill-tag">C#</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <div class="skill-group-icon">🗄️</div>
+        <div class="skill-group-name" data-i18n="skills.db">Bases de données</div>
+        <div class="skill-tags">
+          <span class="skill-tag">PostgreSQL</span><span class="skill-tag">MySQL</span><span class="skill-tag">MongoDB</span><span class="skill-tag">InfluxDB</span><span class="skill-tag">Oracle</span><span class="skill-tag">Firebase</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <div class="skill-group-icon">🔌</div>
+        <div class="skill-group-name" data-i18n="skills.iot">IoT & Systèmes</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Arduino</span><span class="skill-tag">Raspberry Pi</span><span class="skill-tag">API REST</span><span class="skill-tag">InfluxDB</span><span class="skill-tag">Linux</span><span class="skill-tag">Android Studio</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <div class="skill-group-icon">🧪</div>
+        <div class="skill-group-name" data-i18n="skills.tests">Tests & Qualité</div>
+        <div class="skill-tags">
+          <span class="skill-tag">RSpec</span><span class="skill-tag">Capybara</span><span class="skill-tag">FactoryBot</span><span class="skill-tag">Postman</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <div class="skill-group-icon">🏢</div>
+        <div class="skill-group-name" data-i18n="skills.erp">ERP & Outils</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Sage X3</span><span class="skill-tag">MES/ERP</span><span class="skill-tag">GitHub</span><span class="skill-tag">Scrum</span><span class="skill-tag">VNC Viewer</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience-section fade-in" id="experience">
+  <p class="section-label" data-i18n="exp.label">Expérience</p>
+  <h2 class="section-title" data-i18n="exp.title">Parcours<br><span class="accent">professionnel</span></h2>
+  <div class="timeline">
+
+    <div class="timeline-item">
+      <div class="timeline-date">Juil. 2023 — Mars 2025</div>
+      <div class="timeline-role" data-i18n="exp.role1">Développeur Full Stack Junior</div>
+      <div class="timeline-company">Leanios Tech · Sousse, Tunisie</div>
+      <ul class="timeline-body tl-desc-1">
+        <li>Développement et maintenance d'applications web avec <strong style="color:var(--text)">Ruby on Rails, React JS, Tailwind CSS</strong></li>
+        <li>Implémentation de la logique backend et gestion des BDD avec PostgreSQL, MySQL et MongoDB</li>
+        <li>Conception et développement d'<strong style="color:var(--text)">API RESTful</strong> pour la communication frontend/backend</li>
+        <li>Utilisation de Stimulus.js et Turbo pour l'interactivité et les mises à jour en temps réel</li>
+        <li>Intégration d'API tiers : passerelles de paiement, authentification, sources de données externes</li>
+        <li>Écriture de tests automatisés avec <strong style="color:var(--text)">RSpec, Capybara et FactoryBot</strong></li>
+      </ul>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-date">Jan. 2023 — Juin 2023</div>
+      <div class="timeline-role" data-i18n="exp.role2">Développeur Logiciel Stagiaire (IoT)</div>
+      <div class="timeline-company">Leanios Tech · Sousse, Tunisie</div>
+      <ul class="timeline-body tl-desc-2">
+        <li>Développement d'un <strong style="color:var(--text)">module IoT</strong> pour acquisition de données et surveillance en temps réel</li>
+        <li>Système de suivi de consommation énergétique via API REST et InfluxDB</li>
+        <li>Application Rails pour surveiller température & humidité en environnements de production</li>
+        <li>Conception de pipelines de données IoT entre appareils et backend</li>
+      </ul>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-date">Fév. 2021 — Juin 2021</div>
+      <div class="timeline-role" data-i18n="exp.role3">Stagiaire Développeur Logiciel & Matériel</div>
+      <div class="timeline-company">ISET Béja · Béja, Tunisie</div>
+      <ul class="timeline-body tl-desc-3">
+        <li>Système de détection de portillon avec <strong style="color:var(--text)">Python, Android et Arduino</strong></li>
+        <li>Intégration de composants IoT pour transmission des données de détection</li>
+        <li>Développement d'un site web avec Symfony (PHP) pour gestion du système</li>
+      </ul>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-date">Jan. 2020</div>
+      <div class="timeline-role" data-i18n="exp.role4">Stagiaire Développeur Logiciel & Matériel</div>
+      <div class="timeline-company">Zollner Elektronik · Béja, Tunisie</div>
+      <ul class="timeline-body tl-desc-4">
+        <li>Conception d'un <strong style="color:var(--text)">robot suiveur de ligne</strong> avec Arduino pour navigation autonome</li>
+        <li>Programmation du système de contrôle en Arduino C/C++</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="projects-section fade-in" id="projects">
+  <div class="projects-inner">
+    <p class="section-label" data-i18n="proj.label">Projets notables</p>
+    <h2 class="section-title" data-i18n="proj.title">Ce que j'ai<br><span class="accent">construit</span></h2>
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <div class="project-card-bg">01</div>
+        <div class="project-num">// 01 — Leanios MES/ERP</div>
+        <div class="project-name" data-i18n="proj.name1">Plateforme MES Industrial</div>
+        <div class="project-desc" data-i18n="proj.desc1">Modules de gestion industrielle couvrant Inventory, Orders, Production, Supply, IoT Data Acquisition et Portals B2B. Interface full-stack avec temps réel et intégration Sage X3.</div>
+        <div class="project-stack">
+          <span class="stack-badge">Ruby on Rails</span>
+          <span class="stack-badge">React JS</span>
+          <span class="stack-badge">Tailwind</span>
+          <span class="stack-badge">PostgreSQL</span>
+          <span class="stack-badge">Turbo</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-card-bg">02</div>
+        <div class="project-num">// 02 — IoT Module</div>
+        <div class="project-name" data-i18n="proj.name2">Monitoring Industriel IoT</div>
+        <div class="project-desc" data-i18n="proj.desc2">Acquisition de données en temps réel depuis capteurs de température, humidité et consommation énergétique. Pipelines IoT avec stockage et visualisation via InfluxDB.</div>
+        <div class="project-stack">
+          <span class="stack-badge">Ruby on Rails</span>
+          <span class="stack-badge">InfluxDB</span>
+          <span class="stack-badge">API REST</span>
+          <span class="stack-badge">Arduino</span>
+          <span class="stack-badge">Raspberry Pi</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-card-bg">03</div>
+        <div class="project-num">// 03 — E-Learning</div>
+        <div class="project-name" data-i18n="proj.name3">Plateforme E-Learning</div>
+        <div class="project-desc" data-i18n="proj.desc3">Application web de gestion de formations avec dashboard admin, gestion des ventes, commentaires, tickets support, et système de révisions de formations en attente.</div>
+        <div class="project-stack">
+          <span class="stack-badge">Rails</span>
+          <span class="stack-badge">JavaScript</span>
+          <span class="stack-badge">MySQL</span>
+          <span class="stack-badge">Tailwind</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-card-bg">04</div>
+        <div class="project-num">// 04 — Smart Scan</div>
+        <div class="project-name" data-i18n="proj.name4">QR Code Smart Scan (Mobile)</div>
+        <div class="project-desc" data-i18n="proj.desc4">Fonctionnalité de scan QR code intégrée dans une application web mobile-first permettant la gestion des lots en stock (available/unavailable batches) via lecture de QR codes.</div>
+        <div class="project-stack">
+          <span class="stack-badge">Rails</span>
+          <span class="stack-badge">PWA</span>
+          <span class="stack-badge">JavaScript</span>
+          <span class="stack-badge">Camera API</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-card-bg">05</div>
+        <div class="project-num">// 05 — Detection System</div>
+        <div class="project-name" data-i18n="proj.name5">Système de Détection de Portillon</div>
+        <div class="project-desc" data-i18n="proj.desc5">Système embarqué de détection IoT avec surveillance en temps réel, intégration Android/Arduino, et interface web Symfony pour le contrôle à distance.</div>
+        <div class="project-stack">
+          <span class="stack-badge">Python</span>
+          <span class="stack-badge">Arduino</span>
+          <span class="stack-badge">Android</span>
+          <span class="stack-badge">Symfony</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-card-bg">06</div>
+        <div class="project-num">// 06 — Robotics</div>
+        <div class="project-name" data-i18n="proj.name6">Robot Suiveur de Ligne</div>
+        <div class="project-desc" data-i18n="proj.desc6">Robot autonome suiveur de ligne développé pour Zollner Elektronik. Navigation autonome sur trajets prédéfinis avec programmation C/C++ du système de contrôle.</div>
+        <div class="project-stack">
+          <span class="stack-badge">Arduino</span>
+          <span class="stack-badge">C/C++</span>
+          <span class="stack-badge">Electronics</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section class="certs-section fade-in" id="certifications">
+  <p class="section-label" data-i18n="cert.label">Certifications & Prix</p>
+  <h2 class="section-title" data-i18n="cert.title">Reconnaissances<br><span class="accent">& distinctions</span></h2>
+  <div class="certs-grid">
+    <div class="cert-card">
+      <div class="cert-icon">🏅</div>
+      <div class="cert-info">
+        <div class="cert-name">Scrum Foundation Professional Certificate (SFPC™)</div>
+        <div class="cert-org">CertiProf · Professional Knowledge</div>
+        <div class="cert-date" data-i18n="cert.date1">Décembre 2022 · ID: 81749017</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🚀</div>
+      <div class="cert-info">
+        <div class="cert-name">Ruby on Rails — Top 25%</div>
+        <div class="cert-org">TestDome · Skills Assessment</div>
+        <div class="cert-date" data-i18n="cert.date2">Février 2025</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🏆</div>
+      <div class="cert-info">
+        <div class="cert-name" data-i18n="cert.name3">1er Prix Hackathon 24H</div>
+        <div class="cert-org">Kromberg & Schubert · Hackathon</div>
+        <div class="cert-date">2021</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🥇</div>
+      <div class="cert-info">
+        <div class="cert-name" data-i18n="cert.name4">1er Prix Steward Platform Competition</div>
+        <div class="cert-org">4C · ISET Mahdia × Pépinière Entreprises Mahdia</div>
+        <div class="cert-date">Mai 2022</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🌿</div>
+      <div class="cert-info">
+        <div class="cert-name" data-i18n="cert.name5">Formation IoT & Industry 4.0</div>
+        <div class="cert-org">Agrotech 4.0 Center · GIZ / Invest for Jobs</div>
+        <div class="cert-date" data-i18n="cert.date5">Financé par l'UE · Tunisie</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🇩🇪</div>
+      <div class="cert-info">
+        <div class="cert-name">Telc B2 — Deutsch</div>
+        <div class="cert-org" data-i18n="cert.org6">Certification officielle de langue allemande</div>
+        <div class="cert-date">Niveau B2</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section fade-in" id="contact">
+  <div class="contact-inner">
+    <div class="contact-left">
+      <p class="section-label" data-i18n="contact.label">Contact</p>
+      <h2 class="section-title" data-i18n="contact.title">Travaillons<br><span class="accent">ensemble</span></h2>
+      <p class="contact-tagline" data-i18n="contact.tagline">Ouverte aux opportunités full stack, IoT et aux projets innovants. N'hésitez pas à me contacter !</p>
+      <div class="contact-links">
+        <a href="mailto:moussiamal281@gmail.com" class="contact-link">
+          <div class="contact-link-icon">✉</div>
+          <div class="contact-link-text">
+            <div class="contact-link-label">Email</div>
+            <div class="contact-link-value">moussiamal281@gmail.com</div>
+          </div>
+        </a>
+        <a href="tel:+21693936061" class="contact-link">
+          <div class="contact-link-icon">📞</div>
+          <div class="contact-link-text">
+            <div class="contact-link-label">Téléphone</div>
+            <div class="contact-link-value">+216 93 936 061</div>
+          </div>
+        </a>
+        <a href="https://www.linkedin.com/in/amal-moussi" target="_blank" class="contact-link">
+          <div class="contact-link-icon">in</div>
+          <div class="contact-link-text">
+            <div class="contact-link-label">LinkedIn</div>
+            <div class="contact-link-value">linkedin.com/in/amal-moussi</div>
+          </div>
+        </a>
+        <a href="https://github.com/amalmoussi" target="_blank" class="contact-link">
+          <div class="contact-link-icon">⌥</div>
+          <div class="contact-link-text">
+            <div class="contact-link-label">GitHub</div>
+            <div class="contact-link-value">github.com/amalmoussi</div>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="contact-right">
+      <p class="section-label" data-i18n="edu.label">Formation</p>
+      <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.4rem;letter-spacing:-0.03em;margin-bottom:0.5rem;" data-i18n="edu.title">Diplômes &<br><span style="color:var(--accent2)">formations</span></h3>
+      <div class="education-items">
+        <div class="edu-item">
+          <div class="edu-degree" data-i18n="edu.degree1">Master — Développement des services IoT</div>
+          <div class="edu-school">ISET Mahdia · Mahdia, Tunisie</div>
+          <div class="edu-years">2021 — 2023</div>
+        </div>
+        <div class="edu-item">
+          <div class="edu-degree" data-i18n="edu.degree2">Licence appliquée — Systèmes embarqués & mobiles</div>
+          <div class="edu-school">ISET Béja · Béja, Tunisie</div>
+          <div class="edu-years">2018 — 2021</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Amal Moussi</span> · <span data-i18n="footer.role">Développeur Full Stack</span> · Sousse, Tunisie · 2025<br>
+  <span style="color:var(--muted);margin-top:0.3rem;display:block">Ruby on Rails · React · Node.js · IoT</span>
+</footer>
+
+<script>
+// ============================================================
+// i18n TRANSLATIONS
+// ============================================================
+const translations = {
+  fr: {
+    "nav.about": "// à propos",
+    "nav.skills": "// compétences",
+    "nav.experience": "// expérience",
+    "nav.projects": "// projets",
+    "nav.contact": "// contact",
+    "hero.tag": "Full Stack Developer · Sousse, Tunisie",
+    "hero.subtitle": "Développeuse passionnée par la création d'applications web <em>performantes & intuitives</em>.<br>Ruby on Rails · React · Node.js · IoT — toujours en quête de solutions innovantes.",
+    "hero.stat1": "Ans d'expérience",
+    "hero.stat2": "Technologies",
+    "hero.stat3": "Langues",
+    "hero.stat4": "Certifications",
+    "about.label": "À propos",
+    "about.title": "Construire des<br>solutions <span class='accent'>numériques</span><br>qui comptent",
+    "about.body": "Développeuse Full Stack basée à Sousse, Tunisie, avec une solide expérience chez <strong style='color:var(--text)'>Leanios Tech</strong> dans la conception et l'optimisation d'applications web et IoT.<br><br>Titulaire d'un Master en développement des services IoT, je m'appuie sur une approche agile et orientée qualité pour livrer des solutions robustes. Lauréate de hackathons organisés par Kromberg &amp; Schubert et 4C - ISET Mahdia.",
+    "skills.label": "Compétences",
+    "skills.title": "Stack<br><span class='accent'>technique</span>",
+    "skills.frontend": "Frontend",
+    "skills.backend": "Backend",
+    "skills.db": "Bases de données",
+    "skills.iot": "IoT & Systèmes",
+    "skills.tests": "Tests & Qualité",
+    "skills.erp": "ERP & Outils",
+    "exp.label": "Expérience",
+    "exp.title": "Parcours<br><span class='accent'>professionnel</span>",
+    "exp.role1": "Développeur Full Stack Junior",
+    "exp.role2": "Développeur Logiciel Stagiaire (IoT)",
+    "exp.role3": "Stagiaire Développeur Logiciel & Matériel",
+    "exp.role4": "Stagiaire Développeur Logiciel & Matériel",
+    "exp.desc1": ["Développement et maintenance d'applications web avec <strong style='color:var(--text)'>Ruby on Rails, React JS, Tailwind CSS</strong>","Implémentation de la logique backend et gestion des BDD avec PostgreSQL, MySQL et MongoDB","Conception et développement d'<strong style='color:var(--text)'>API RESTful</strong> pour la communication frontend/backend","Utilisation de Stimulus.js et Turbo pour l'interactivité et les mises à jour en temps réel","Intégration d'API tiers : passerelles de paiement, authentification, sources de données externes","Écriture de tests automatisés avec <strong style='color:var(--text)'>RSpec, Capybara et FactoryBot</strong>"],
+    "exp.desc2": ["Développement d'un <strong style='color:var(--text)'>module IoT</strong> pour acquisition de données et surveillance en temps réel","Système de suivi de consommation énergétique via API REST et InfluxDB","Application Rails pour surveiller température & humidité en environnements de production","Conception de pipelines de données IoT entre appareils et backend"],
+    "exp.desc3": ["Système de détection de portillon avec <strong style='color:var(--text)'>Python, Android et Arduino</strong>","Intégration de composants IoT pour transmission des données de détection","Développement d'un site web avec Symfony (PHP) pour gestion du système"],
+    "exp.desc4": ["Conception d'un <strong style='color:var(--text)'>robot suiveur de ligne</strong> avec Arduino pour navigation autonome","Programmation du système de contrôle en Arduino C/C++"],
+    "proj.label": "Projets notables",
+    "proj.title": "Ce que j'ai<br><span class='accent'>construit</span>",
+    "proj.name1": "Plateforme MES Industrial",
+    "proj.desc1": "Modules de gestion industrielle couvrant Inventory, Orders, Production, Supply, IoT Data Acquisition et Portals B2B. Interface full-stack avec temps réel et intégration Sage X3.",
+    "proj.name2": "Monitoring Industriel IoT",
+    "proj.desc2": "Acquisition de données en temps réel depuis capteurs de température, humidité et consommation énergétique. Pipelines IoT avec stockage et visualisation via InfluxDB.",
+    "proj.name3": "Plateforme E-Learning",
+    "proj.desc3": "Application web de gestion de formations avec dashboard admin, gestion des ventes, commentaires, tickets support, et système de révisions de formations en attente.",
+    "proj.name4": "QR Code Smart Scan (Mobile)",
+    "proj.desc4": "Fonctionnalité de scan QR code intégrée dans une application web mobile-first permettant la gestion des lots en stock (available/unavailable batches) via lecture de QR codes.",
+    "proj.name5": "Système de Détection de Portillon",
+    "proj.desc5": "Système embarqué de détection IoT avec surveillance en temps réel, intégration Android/Arduino, et interface web Symfony pour le contrôle à distance.",
+    "proj.name6": "Robot Suiveur de Ligne",
+    "proj.desc6": "Robot autonome suiveur de ligne développé pour Zollner Elektronik. Navigation autonome sur trajets prédéfinis avec programmation C/C++ du système de contrôle.",
+    "cert.label": "Certifications & Prix",
+    "cert.title": "Reconnaissances<br><span class='accent'>& distinctions</span>",
+    "cert.date1": "Décembre 2022 · ID: 81749017",
+    "cert.date2": "Février 2025",
+    "cert.name3": "1er Prix Hackathon 24H",
+    "cert.name4": "1er Prix Steward Platform Competition",
+    "cert.name5": "Formation IoT & Industry 4.0",
+    "cert.date5": "Financé par l'UE · Tunisie",
+    "cert.org6": "Certification officielle de langue allemande",
+    "contact.label": "Contact",
+    "contact.title": "Travaillons<br><span class='accent'>ensemble</span>",
+    "contact.tagline": "Ouverte aux opportunités full stack, IoT et aux projets innovants. N'hésitez pas à me contacter !",
+    "edu.label": "Formation",
+    "edu.title": "Diplômes &<br><span style='color:var(--accent2)'>formations</span>",
+    "edu.degree1": "Master — Développement des services IoT",
+    "edu.degree2": "Licence appliquée — Systèmes embarqués & mobiles",
+    "footer.role": "Développeur Full Stack",
+  },
+  en: {
+    "nav.about": "// about",
+    "nav.skills": "// skills",
+    "nav.experience": "// experience",
+    "nav.projects": "// projects",
+    "nav.contact": "// contact",
+    "hero.tag": "Full Stack Developer · Sousse, Tunisia",
+    "hero.subtitle": "Passionate developer crafting <em>performant & intuitive</em> web applications.<br>Ruby on Rails · React · Node.js · IoT — always seeking innovative solutions.",
+    "hero.stat1": "Years of experience",
+    "hero.stat2": "Technologies",
+    "hero.stat3": "Languages",
+    "hero.stat4": "Certifications",
+    "about.label": "About",
+    "about.title": "Building <span class='accent'>digital</span><br>solutions<br>that matter",
+    "about.body": "Full Stack Developer based in Sousse, Tunisia, with solid experience at <strong style='color:var(--text)'>Leanios Tech</strong> designing and optimizing web and IoT applications.<br><br>Holding a Master's in IoT Services Development, I rely on an agile, quality-driven approach to deliver robust solutions. Award winner at hackathons organized by Kromberg &amp; Schubert and 4C - ISET Mahdia.",
+    "skills.label": "Skills",
+    "skills.title": "Tech<br><span class='accent'>stack</span>",
+    "skills.frontend": "Frontend",
+    "skills.backend": "Backend",
+    "skills.db": "Databases",
+    "skills.iot": "IoT & Systems",
+    "skills.tests": "Testing & Quality",
+    "skills.erp": "ERP & Tools",
+    "exp.label": "Experience",
+    "exp.title": "Professional<br><span class='accent'>journey</span>",
+    "exp.role1": "Junior Full Stack Developer",
+    "exp.role2": "Software Developer Intern (IoT)",
+    "exp.role3": "Software & Hardware Developer Intern",
+    "exp.role4": "Software & Hardware Developer Intern",
+    "exp.desc1": ["Development and maintenance of web applications using <strong style='color:var(--text)'>Ruby on Rails, React JS, Tailwind CSS</strong>","Backend logic implementation and database management with PostgreSQL, MySQL and MongoDB","Design and development of <strong style='color:var(--text)'>RESTful APIs</strong> for frontend/backend communication","Used Stimulus.js and Turbo to enhance frontend interactivity and real-time updates","Integration of third-party APIs: payment gateways, authentication providers, external data sources","Writing automated tests with <strong style='color:var(--text)'>RSpec, Capybara and FactoryBot</strong>"],
+    "exp.desc2": ["Development of an <strong style='color:var(--text)'>IoT module</strong> for data acquisition and real-time monitoring","Energy consumption tracking system using REST APIs and InfluxDB","Rails application to monitor temperature & humidity in production environments","Design of IoT data pipelines between devices and backend"],
+    "exp.desc3": ["Gate detection system using <strong style='color:var(--text)'>Python, Android and Arduino</strong>","Integration of IoT components for data transmission","Web application with Symfony (PHP) for system management"],
+    "exp.desc4": ["Design of a <strong style='color:var(--text)'>line-following robot</strong> with Arduino for autonomous navigation","Robot control system programming in Arduino C/C++"],
+    "proj.label": "Notable projects",
+    "proj.title": "What I've<br><span class='accent'>built</span>",
+    "proj.name1": "Industrial MES Platform",
+    "proj.desc1": "Industrial management modules covering Inventory, Orders, Production, Supply, IoT Data Acquisition and B2B Portals. Full-stack interface with real-time features and Sage X3 integration.",
+    "proj.name2": "Industrial IoT Monitoring",
+    "proj.desc2": "Real-time data acquisition from temperature, humidity and energy consumption sensors. IoT pipelines with storage and visualization via InfluxDB.",
+    "proj.name3": "E-Learning Platform",
+    "proj.desc3": "Web application for training management with admin dashboard, sales management, comments, support tickets, and pending formation review system.",
+    "proj.name4": "QR Code Smart Scan (Mobile)",
+    "proj.desc4": "QR code scanning feature integrated in a mobile-first web application for stock batch management (available/unavailable batches) via QR code reading.",
+    "proj.name5": "Gate Detection System",
+    "proj.desc5": "Embedded IoT detection system with real-time monitoring, Android/Arduino integration, and Symfony web interface for remote control.",
+    "proj.name6": "Line-Following Robot",
+    "proj.desc6": "Autonomous line-following robot developed for Zollner Elektronik. Autonomous navigation on predefined paths with C/C++ control system programming.",
+    "cert.label": "Certifications & Awards",
+    "cert.title": "Achievements<br><span class='accent'>& distinctions</span>",
+    "cert.date1": "December 2022 · ID: 81749017",
+    "cert.date2": "February 2025",
+    "cert.name3": "1st Prize 24H Hackathon",
+    "cert.name4": "1st Prize Steward Platform Competition",
+    "cert.name5": "IoT & Industry 4.0 Training",
+    "cert.date5": "EU-funded · Tunisia",
+    "cert.org6": "Official German language certification",
+    "contact.label": "Contact",
+    "contact.title": "Let's work<br><span class='accent'>together</span>",
+    "contact.tagline": "Open to full stack, IoT opportunities and innovative projects. Feel free to reach out!",
+    "edu.label": "Education",
+    "edu.title": "Degrees &<br><span style='color:var(--accent2)'>training</span>",
+    "edu.degree1": "Master's — IoT Services Development",
+    "edu.degree2": "Applied Bachelor — Embedded & Mobile Systems",
+    "footer.role": "Full Stack Developer",
+  },
+  de: {
+    "nav.about": "// über mich",
+    "nav.skills": "// fähigkeiten",
+    "nav.experience": "// erfahrung",
+    "nav.projects": "// projekte",
+    "nav.contact": "// kontakt",
+    "hero.tag": "Full-Stack-Entwicklerin · Sousse, Tunesien",
+    "hero.subtitle": "Leidenschaftliche Entwicklerin für <em>leistungsstarke & intuitive</em> Webanwendungen.<br>Ruby on Rails · React · Node.js · IoT — stets auf der Suche nach innovativen Lösungen.",
+    "hero.stat1": "Jahre Erfahrung",
+    "hero.stat2": "Technologien",
+    "hero.stat3": "Sprachen",
+    "hero.stat4": "Zertifikate",
+    "about.label": "Über mich",
+    "about.title": "<span class='accent'>Digitale</span><br>Lösungen<br>die zählen",
+    "about.body": "Full-Stack-Entwicklerin aus Sousse, Tunesien, mit solider Erfahrung bei <strong style='color:var(--text)'>Leanios Tech</strong> in der Entwicklung und Optimierung von Web- und IoT-Anwendungen.<br><br>Mit einem Master in IoT-Diensteentwicklung setze ich auf einen agilen, qualitätsorientierten Ansatz. Preisträgerin bei Hackathons von Kromberg &amp; Schubert und 4C - ISET Mahdia.",
+    "skills.label": "Fähigkeiten",
+    "skills.title": "Tech-<br><span class='accent'>Stack</span>",
+    "skills.frontend": "Frontend",
+    "skills.backend": "Backend",
+    "skills.db": "Datenbanken",
+    "skills.iot": "IoT & Systeme",
+    "skills.tests": "Tests & Qualität",
+    "skills.erp": "ERP & Tools",
+    "exp.label": "Erfahrung",
+    "exp.title": "Beruflicher<br><span class='accent'>Werdegang</span>",
+    "exp.role1": "Junior Full-Stack-Entwicklerin",
+    "exp.role2": "Software-Entwicklungspraktikantin (IoT)",
+    "exp.role3": "Praktikantin Software & Hardware",
+    "exp.role4": "Praktikantin Software & Hardware",
+    "exp.desc1": ["Entwicklung und Pflege von Webanwendungen mit <strong style='color:var(--text)'>Ruby on Rails, React JS, Tailwind CSS</strong>","Backend-Logik und Datenbankmanagement mit PostgreSQL, MySQL und MongoDB","Entwurf und Entwicklung von <strong style='color:var(--text)'>RESTful APIs</strong> für die Frontend/Backend-Kommunikation","Einsatz von Stimulus.js und Turbo für Interaktivität und Echtzeit-Updates","Integration von Drittanbieter-APIs: Zahlungsgateways, Authentifizierungsanbieter, externe Datenquellen","Automatisierte Tests mit <strong style='color:var(--text)'>RSpec, Capybara und FactoryBot</strong>"],
+    "exp.desc2": ["Entwicklung eines <strong style='color:var(--text)'>IoT-Moduls</strong> zur Datenerfassung und Echtzeit-Überwachung","Energieverbrauchsverfolgungssystem via REST APIs und InfluxDB","Rails-Anwendung zur Überwachung von Temperatur & Luftfeuchtigkeit in Produktionsumgebungen","IoT-Datenpipelines zwischen Geräten und Backend"],
+    "exp.desc3": ["Tor-Erkennungssystem mit <strong style='color:var(--text)'>Python, Android und Arduino</strong>","Integration von IoT-Komponenten zur Datenübertragung","Webanwendung mit Symfony (PHP) zur Systemverwaltung"],
+    "exp.desc4": ["Entwurf eines <strong style='color:var(--text)'>Linienverfolgungsroboters</strong> mit Arduino","Programmierung des Steuerungssystems in Arduino C/C++"],
+    "proj.label": "Ausgewählte Projekte",
+    "proj.title": "Was ich<br><span class='accent'>gebaut habe</span>",
+    "proj.name1": "Industrielle MES-Plattform",
+    "proj.desc1": "Industrielle Verwaltungsmodule für Inventory, Orders, Production, Supply, IoT-Datenerfassung und B2B-Portale. Full-Stack mit Echtzeit und Sage X3-Integration.",
+    "proj.name2": "Industrielles IoT-Monitoring",
+    "proj.desc2": "Echtzeit-Datenerfassung von Temperatur-, Feuchtigkeits- und Energieverbrauchssensoren. IoT-Pipelines mit Speicherung und Visualisierung über InfluxDB.",
+    "proj.name3": "E-Learning-Plattform",
+    "proj.desc3": "Webanwendung für Schulungsverwaltung mit Admin-Dashboard, Verkaufsverwaltung, Kommentaren, Support-Tickets und Bewertungssystem.",
+    "proj.name4": "QR-Code Smart Scan (Mobil)",
+    "proj.desc4": "QR-Code-Scan in einer Mobile-first-Webanwendung zur Verwaltung von Lagerchargen (verfügbar/nicht verfügbar) per QR-Code.",
+    "proj.name5": "Tor-Erkennungssystem",
+    "proj.desc5": "Eingebettetes IoT-Erkennungssystem mit Echtzeit-Überwachung, Android/Arduino-Integration und Symfony-Weboberfläche.",
+    "proj.name6": "Linienverfolgungsroboter",
+    "proj.desc6": "Autonomer Linienverfolgungsroboter für Zollner Elektronik. Autonome Navigation auf vordefinierten Strecken mit C/C++.",
+    "cert.label": "Zertifikate & Auszeichnungen",
+    "cert.title": "Errungenschaften<br><span class='accent'>& Auszeichnungen</span>",
+    "cert.date1": "Dezember 2022 · ID: 81749017",
+    "cert.date2": "Februar 2025",
+    "cert.name3": "1. Preis Hackathon 24H",
+    "cert.name4": "1. Preis Steward Platform Wettbewerb",
+    "cert.name5": "IoT & Industrie 4.0 Schulung",
+    "cert.date5": "EU-gefördert · Tunesien",
+    "cert.org6": "Offizielle Deutschsprachzertifizierung",
+    "contact.label": "Kontakt",
+    "contact.title": "Lass uns<br><span class='accent'>zusammenarbeiten</span>",
+    "contact.tagline": "Offen für Full-Stack-, IoT-Stellen und innovative Projekte. Zögern Sie nicht, mich zu kontaktieren!",
+    "edu.label": "Ausbildung",
+    "edu.title": "Abschlüsse &<br><span style='color:var(--accent2)'>Weiterbildungen</span>",
+    "edu.degree1": "Master — IoT-Diensteentwicklung",
+    "edu.degree2": "Bachelor — Eingebettete & Mobile Systeme",
+    "footer.role": "Full-Stack-Entwicklerin",
+  }
+};
+
+// Elements with array content (timeline bullet lists)
+const expDescKeys = [
+  { container: '.tl-desc-1', key: 'exp.desc1' },
+  { container: '.tl-desc-2', key: 'exp.desc2' },
+  { container: '.tl-desc-3', key: 'exp.desc3' },
+  { container: '.tl-desc-4', key: 'exp.desc4' },
+];
+
+let currentLang = 'fr';
+
+function setLang(lang) {
+  currentLang = lang;
+  const t = translations[lang];
+
+  // Update all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) el.innerHTML = t[key];
+  });
+
+  // Update timeline bullet lists
+  expDescKeys.forEach(({ container, key }) => {
+    const ul = document.querySelector(container);
+    if (!ul || !t[key]) return;
+    ul.innerHTML = t[key].map(item => `<li>${item}</li>`).join('');
+  });
+
+  // Update lang buttons
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent === lang.toUpperCase());
+  });
+
+  // Update html lang attribute
+  document.documentElement.lang = lang;
+}
+
+// ============================================================
+// ANIMATIONS
+// ============================================================
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  const photoFrame = document.querySelector('.photo-frame');
+  if (photoFrame) {
+    const img = photoFrame.querySelector('img');
+    img.onerror = function() {
+      this.style.display = 'none';
+      photoFrame.style.minHeight = '420px';
+      photoFrame.style.background = 'linear-gradient(135deg, #0e1019 0%, #141622 100%)';
+      photoFrame.style.display = 'flex';
+      photoFrame.style.alignItems = 'center';
+      photoFrame.style.justifyContent = 'center';
+      const div = document.createElement('div');
+      div.style.cssText = 'font-family:Syne,sans-serif;font-size:6rem;font-weight:800;color:rgba(110,231,247,0.15);letter-spacing:-0.05em;';
+      div.textContent = 'AM';
+      photoFrame.appendChild(div);
+    };
+  }
+
+  const timelineItems = document.querySelectorAll('.timeline-item');
+  const tlObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateX(0)';
+        }, i * 120);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  timelineItems.forEach(item => {
+    item.style.opacity = '0';
+    item.style.transform = 'translateX(-20px)';
+    item.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    tlObserver.observe(item);
+  });
+</script>
+</body>
+</html>
